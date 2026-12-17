@@ -5,7 +5,8 @@ Run it:  streamlit run main.py
 """
 
 import streamlit as st
-
+from pathlib import Path
+from app_model.records import load_csv
 from app_model.db import connect_database
 from app_model.schema import create_user_table
 from app_model.session import init_session, log_in, log_out
@@ -16,6 +17,15 @@ init_session()
 
 conn = connect_database()
 create_user_table(conn)
+
+# Initialise the dataset if the records table does not exist
+table = conn.execute(
+    "SELECT name FROM sqlite_master WHERE type='table' AND name='records'"
+).fetchone()
+
+if table is None:
+    csv_path = Path(__file__).parent / "DATA" / "raw.csv"
+    load_csv(conn, csv_path)
 
 st.title("CST1510 Data App")
 
